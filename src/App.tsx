@@ -14,19 +14,9 @@ import type { MenuItem } from './data/menu';
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
   return null;
-}
-
-function HomePage({ onOrder }: { onOrder: () => void }) {
-  return (
-    <>
-      <Hero onOrder={onOrder} />
-      <MenuSection onAdd={() => {}} />
-      <PromoBanner />
-    </>
-  );
 }
 
 function Shell() {
@@ -56,20 +46,38 @@ function Shell() {
   const cartCount = useMemo(() => cart.reduce((s, l) => s + l.qty, 0), [cart]);
   const cartTotal = useMemo(() => cart.reduce((s, l) => s + l.price * l.qty, 0), [cart]);
 
-  const nav = (id: string) => {
+  const nav = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  }, []);
 
   return (
     <div dir="rtl" lang="ar" className="min-h-screen max-w-full overflow-x-hidden bg-[var(--color-bg)] text-[var(--color-fg)]">
       <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} onNav={nav} />
       <main className="max-w-full overflow-x-hidden">
         <Routes>
-          <Route path="/" element={<HomePage onOrder={() => nav('menu')} />} />
+          <Route
+            path="/"
+            element={
+              <>
+                <Hero onOrder={() => nav('menu')} />
+                <MenuSection onAdd={addToCart} />
+                <PromoBanner />
+              </>
+            }
+          />
           <Route path="/menu" element={<MenuSection onAdd={addToCart} standalone />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="*" element={<HomePage onOrder={() => nav('menu')} />} />
+          <Route
+            path="*"
+            element={
+              <>
+                <Hero onOrder={() => nav('menu')} />
+                <MenuSection onAdd={addToCart} />
+                <PromoBanner />
+              </>
+            }
+          />
         </Routes>
       </main>
       <Footer />
@@ -77,7 +85,7 @@ function Shell() {
       {cartCount > 0 && (
         <button
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[var(--brand-red)] px-6 py-3.5 text-sm font-black text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 lg:hidden"
+          className="fixed bottom-4 start-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-[var(--brand-red-dark)] bg-[var(--brand-red)] px-5 py-3 text-sm font-black text-white shadow-[0_3px_0_0_var(--brand-red-dark)] active:translate-y-[2px] active:shadow-none lg:hidden"
         >
           <ShoppingCart size={18} aria-hidden="true" />
           اطلب ({cartCount}) — {cartTotal} ج.م

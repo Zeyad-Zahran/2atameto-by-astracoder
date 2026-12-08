@@ -21,11 +21,11 @@ export const categories: Category[] = [
   { id: 'sandwiches', label: 'السندوتشات', icon: '🥪', hint: 'اختر المكونات اللي بتحبها' },
   { id: 'mixes', label: 'الميكسات', icon: '🌯', hint: 'وسط · تورتيلا' },
   { id: 'chicken', label: 'سندوتشات الفراخ', icon: '🍗', hint: 'وسط · تورتيلا' },
-  { id: 'charcoal', label: 'سندوتشات على الفحم', icon: '🔥', hint: 'لحمة · كفتة · سجق · بانيه · شيش' },
-  { id: 'burgers', label: 'البرجر', icon: '🍔', hint: 'سماش · مشروم · كرانشيز' },
+  { id: 'charcoal', label: 'على الفحم', icon: '🔥', hint: 'لحمة · كفتة · سجق · بانيه · شيش' },
+  { id: 'burgers', label: 'البرجر', icon: '🍔', hint: 'سماش · مشروم · كرانشي' },
   { id: 'addons', label: 'الإضافات', icon: '🍟', hint: 'فرايز · تشيزي فرايز' },
-  { id: 'drinks', label: 'المشروبات', icon: '🥤' },
-  { id: 'sweet', label: 'الحلو', icon: '🍫', hint: 'على مزاجك' },
+  { id: 'drinks', label: 'المشروبات', icon: '🥤', hint: 'مياه · كانز' },
+  { id: 'sweet', label: 'الحلو', icon: '🍫', hint: 'كريمات · صاروخ قطاميطو' },
 ];
 
 export const menu: MenuItem[] = [
@@ -71,7 +71,7 @@ export const menu: MenuItem[] = [
   { id: 'ca01', name: 'لحمة مشوية على الفحم', price: 63, category: 'charcoal', featured: true },
   { id: 'ca02', name: 'كفتة', price: 43, category: 'charcoal' },
   { id: 'ca03', name: 'سجق', price: 43, category: 'charcoal' },
-  { id: 'ca04', name: 'بانية', price: 43, category: 'charcoal' },
+  { id: 'ca04', name: 'بانيه', price: 43, category: 'charcoal' },
   { id: 'ca05', name: 'شيش', price: 43, category: 'charcoal' },
   { id: 'ca06', name: 'حواشي لحمة', price: 63, category: 'charcoal' },
   { id: 'ca07', name: 'حواشي سجق', price: 63, category: 'charcoal' },
