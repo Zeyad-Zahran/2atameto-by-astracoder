@@ -1,18 +1,35 @@
-import { useCallback, useMemo, useState } from 'react';
-import { ShoppingBag } from 'lucide-react';
 import './index.css';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ShoppingCart } from 'lucide-react';
 import Navbar from './components/Navbar';
-import Footer from './components/Footer';
+import Hero from './components/Hero';
+import MenuSection from './components/MenuSection';
+import PromoBanner from './components/PromoBanner';
 import CartDrawer, { type CartLine } from './components/CartDrawer';
-import Home from './pages/Home';
-import MenuPage from './pages/MenuPage';
-import About from './pages/About';
+import Footer from './components/Footer';
+import AboutPage from './pages/About';
 import type { MenuItem } from './data/menu';
 
-type Page = 'home' | 'menu' | 'about';
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
+  return null;
+}
 
-export default function App() {
-  const [page, setPage] = useState<Page>('home');
+function HomePage({ onOrder }: { onOrder: () => void }) {
+  return (
+    <>
+      <Hero onOrder={onOrder} />
+      <MenuSection onAdd={() => {}} />
+      <PromoBanner />
+    </>
+  );
+}
+
+function Shell() {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -22,7 +39,6 @@ export default function App() {
       if (ex) return prev.map((l) => (l.id === item.id ? { ...l, qty: l.qty + 1 } : l));
       return [...prev, { ...item, qty: 1 }];
     });
-    setCartOpen(true);
   }, []);
 
   const inc = useCallback((id: string) => {
@@ -30,9 +46,7 @@ export default function App() {
   }, []);
 
   const dec = useCallback((id: string) => {
-    setCart((p) =>
-      p.flatMap((l) => (l.id === id ? (l.qty > 1 ? [{ ...l, qty: l.qty - 1 }] : []) : [l])),
-    );
+    setCart((p) => p.flatMap((l) => (l.id === id ? (l.qty > 1 ? [{ ...l, qty: l.qty - 1 }] : []) : [l])));
   }, []);
 
   const remove = useCallback((id: string) => {
@@ -42,45 +56,42 @@ export default function App() {
   const cartCount = useMemo(() => cart.reduce((s, l) => s + l.qty, 0), [cart]);
   const cartTotal = useMemo(() => cart.reduce((s, l) => s + l.price * l.qty, 0), [cart]);
 
-  const navigate = useCallback((next: string) => {
-    setPage(next as Page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  const nav = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <div dir="rtl" lang="ar" className="min-h-screen bg-[#F0FDFA] text-[#134E4A] antialiased">
-      <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} page={page} onNavigate={navigate} />
-
-      <main className="min-h-[60vh]">
-        {page === 'home' && <Home onOrder={() => navigate('menu')} onSeeMenu={() => navigate('menu')} />}
-        {page === 'menu' && <MenuPage onAdd={addToCart} />}
-        {page === 'about' && <About />}
+    <div dir="rtl" lang="ar" className="min-h-screen max-w-full overflow-x-hidden bg-[var(--color-bg)] text-[var(--color-fg)]">
+      <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} onNav={nav} />
+      <main className="max-w-full overflow-x-hidden">
+        <Routes>
+          <Route path="/" element={<HomePage onOrder={() => nav('menu')} />} />
+          <Route path="/menu" element={<MenuSection onAdd={addToCart} standalone />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<HomePage onOrder={() => nav('menu')} />} />
+        </Routes>
       </main>
-
       <Footer />
-
-      <CartDrawer
-        open={cartOpen}
-        lines={cart}
-        onClose={() => setCartOpen(false)}
-        onInc={inc}
-        onDec={dec}
-        onRemove={remove}
-      />
-
-      {cartCount > 0 && !cartOpen && (
+      <CartDrawer open={cartOpen} lines={cart} onClose={() => setCartOpen(false)} onInc={inc} onDec={dec} onRemove={remove} />
+      {cartCount > 0 && (
         <button
-          type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0891B2] px-6 py-3.5 text-sm font-black text-white shadow-2xl shadow-[#134E4A]/35 ring-4 ring-[#F0FDFA]/70 transition duration-200 hover:-translate-y-0.5 hover:bg-[#0E7490] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          aria-label={`فتح السلة: ${cartCount} عنصر بإجمالي ${cartTotal} جنيه`}
+          className="fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[var(--brand-red)] px-6 py-3.5 text-sm font-black text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 lg:hidden"
         >
-          <ShoppingBag size={17} aria-hidden="true" />
-          <span className="wrap-anywhere">اطلب ({cartCount})</span>
-          <span className="h-4 w-px bg-white/35" aria-hidden="true" />
-          <span className="tabular-nums">{cartTotal} ج.م</span>
+          <ShoppingCart size={18} aria-hidden="true" />
+          اطلب ({cartCount}) — {cartTotal} ج.م
         </button>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <ScrollToTop />
+      <Shell />
+    </HashRouter>
   );
 }
