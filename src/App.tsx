@@ -30,7 +30,9 @@ export default function App() {
   }, []);
 
   const dec = useCallback((id: string) => {
-    setCart((p) => p.flatMap((l) => (l.id === id ? (l.qty > 1 ? [{ ...l, qty: l.qty - 1 }] : []) : [l])));
+    setCart((p) =>
+      p.flatMap((l) => (l.id === id ? (l.qty > 1 ? [{ ...l, qty: l.qty - 1 }] : []) : [l])),
+    );
   }, []);
 
   const remove = useCallback((id: string) => {
@@ -46,19 +48,31 @@ export default function App() {
   }, []);
 
   return (
-    <div dir="rtl" lang="ar" className="min-h-screen bg-[#EEF2FF] text-[#312E81] antialiased">
+    <div dir="rtl" lang="ar" className="min-h-screen bg-[#F0FDFA] text-[#134E4A] antialiased">
       <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} page={page} onNavigate={navigate} />
+
       <main className="min-h-[60vh]">
         {page === 'home' && <Home onOrder={() => navigate('menu')} onSeeMenu={() => navigate('menu')} />}
         {page === 'menu' && <MenuPage onAdd={addToCart} />}
         {page === 'about' && <About />}
       </main>
+
       <Footer />
-      <CartDrawer open={cartOpen} lines={cart} onClose={() => setCartOpen(false)} onInc={inc} onDec={dec} onRemove={remove} />
+
+      <CartDrawer
+        open={cartOpen}
+        lines={cart}
+        onClose={() => setCartOpen(false)}
+        onInc={inc}
+        onDec={dec}
+        onRemove={remove}
+      />
+
       {cartCount > 0 && !cartOpen && (
         <button
+          type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#4F46E5] px-6 py-3.5 text-sm font-bold text-white shadow-2xl shadow-indigo-900/40 ring-4 ring-indigo-300/40 transition hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0"
+          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#0891B2] px-6 py-3.5 text-sm font-black text-white shadow-2xl shadow-[#134E4A]/35 ring-4 ring-[#F0FDFA]/70 transition duration-200 hover:-translate-y-0.5 hover:bg-[#0E7490] active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           aria-label={`فتح السلة: ${cartCount} عنصر بإجمالي ${cartTotal} جنيه`}
         >
           <ShoppingBag size={17} aria-hidden="true" />
