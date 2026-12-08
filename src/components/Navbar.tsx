@@ -1,46 +1,44 @@
+import { ShoppingBag, Phone, Menu as MenuIcon, X } from 'lucide-react';
+import { useState } from 'react';
 import { branchInfo } from '../data/menu';
 
-type Props = {
-  cartCount: number;
-  onOpenCart: () => void;
-  onNav: (id: string) => void;
-};
+type Props = { cartCount: number; onOpenCart: () => void; page: string; onNavigate: (page: string) => void };
 
 const links = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'menu', label: 'المنيو' },
   { id: 'about', label: 'عننا' },
-  { id: 'contact', label: 'تواصل' },
 ];
 
-export default function Navbar({ cartCount, onOpenCart, onNav }: Props) {
+export default function Navbar({ cartCount, onOpenCart, page, onNavigate }: Props) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--brand-gold)]/25 bg-[var(--brand-dark)]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#C7D2FE] bg-white/80 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <button
-          onClick={() => onNav('home')}
-          className="flex items-center gap-3 rounded-xl p-1 transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
-          aria-label="قطاميطو - الصفحة الرئيسية"
+          onClick={() => onNavigate('home')}
+          className="flex items-center gap-2.5 rounded-2xl px-1 py-1 text-start transition hover:opacity-85"
+          aria-label="قطاميطو — الصفحة الرئيسية"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-red)] to-[var(--brand-red-dark)] shadow-lg shadow-black/40 ring-1 ring-[var(--brand-gold)]/50">
-            <span className="text-2xl font-black text-[var(--brand-gold)]" style={{ fontFamily: 'Cairo' }}>ق</span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#4F46E5] text-lg font-bold text-white shadow-md shadow-indigo-300">
+            ق
           </span>
-          <span className="text-start">
-            <span className="block text-lg font-extrabold leading-tight text-white" style={{ fontFamily: 'Cairo' }}>
-              {branchInfo.name}
-            </span>
-            <span className="block text-[10px] tracking-[0.25em] text-[var(--brand-gold)]">
-              {branchInfo.nameEn}
-            </span>
+          <span className="min-w-0">
+            <span className="block text-lg font-bold leading-tight text-[#312E81]">{branchInfo.name}</span>
+            <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#6366F1]">{branchInfo.nameEn}</span>
           </span>
         </button>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="التنقل الرئيسي">
+        <nav className="hidden items-center gap-1 rounded-full border border-[#C7D2FE] bg-[#EBEEF8] p-1 md:flex" aria-label="التنقل الرئيسي">
           {links.map((l) => (
             <button
               key={l.id}
-              onClick={() => onNav(l.id)}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-[var(--brand-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
+              onClick={() => onNavigate(l.id)}
+              aria-current={page === l.id ? 'page' : undefined}
+              className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                page === l.id ? 'bg-white text-[#312E81] shadow-sm' : 'text-[#475569] hover:text-[#312E81]'
+              }`}
             >
               {l.label}
             </button>
@@ -49,32 +47,51 @@ export default function Navbar({ cartCount, onOpenCart, onNav }: Props) {
 
         <div className="flex items-center gap-2">
           <a
-            href={`https://wa.me/2${branchInfo.phone}`}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden rounded-xl border border-[var(--brand-gold)]/70 px-4 py-2 text-xs font-bold text-[var(--brand-gold)] transition-colors hover:bg-[var(--brand-gold)] hover:text-[var(--brand-dark)] sm:block"
+            href={`tel:${branchInfo.phone}`}
+            className="hidden items-center gap-2 rounded-xl border border-[#4F46E5] px-3.5 py-2 text-xs font-semibold text-[#4F46E5] transition hover:bg-[#4F46E5] hover:text-white sm:flex"
           >
+            <Phone size={14} aria-hidden="true" />
             اطلب دلوقتي
           </a>
           <button
             onClick={onOpenCart}
-            className="relative flex items-center gap-2 rounded-xl bg-[var(--brand-red)] px-4 py-2 text-sm font-bold text-white shadow-lg transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
-            aria-label={`فتح السلة (${cartCount} عنصر)`}
+            className="relative flex items-center gap-2 rounded-xl bg-[#4F46E5] px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA] active:scale-95"
+            aria-label={`فتح السلة، ${cartCount} عنصر`}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
+            <ShoppingBag size={17} aria-hidden="true" />
             <span className="hidden sm:inline">السلة</span>
             {cartCount > 0 && (
-              <span className="absolute -top-2 -left-2 flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-[var(--brand-gold)] px-1.5 text-xs font-black text-[var(--brand-dark)] ring-2 ring-[var(--brand-dark)]">
+              <span className="absolute -top-1.5 -start-1.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#EA580C] px-1 text-[11px] font-bold tabular-nums text-white ring-2 ring-white">
                 {cartCount}
               </span>
             )}
           </button>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C7D2FE] bg-white text-[#312E81] transition hover:bg-[#EBEEF8] md:hidden"
+            aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
+            aria-expanded={open}
+          >
+            {open ? <X size={18} /> : <MenuIcon size={18} />}
+          </button>
         </div>
       </div>
+
+      {open && (
+        <nav className="border-t border-[#C7D2FE] bg-white px-4 py-3 md:hidden" aria-label="التنقل المحمول">
+          {links.map((l) => (
+            <button
+              key={l.id}
+              onClick={() => { onNavigate(l.id); setOpen(false); }}
+              className={`mt-1 block w-full rounded-xl px-4 py-2.5 text-start text-sm font-semibold transition ${
+                page === l.id ? 'bg-[#4F46E5] text-white' : 'text-[#475569] hover:bg-[#EBEEF8]'
+              }`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

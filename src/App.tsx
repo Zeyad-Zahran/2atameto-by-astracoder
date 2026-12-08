@@ -1,14 +1,18 @@
-import './index.css';
 import { useCallback, useMemo, useState } from 'react';
+import { ShoppingBag } from 'lucide-react';
+import './index.css';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import MenuSection from './components/MenuSection';
-import PromoBanner from './components/PromoBanner';
-import CartDrawer, { type CartLine } from './components/CartDrawer';
 import Footer from './components/Footer';
+import CartDrawer, { type CartLine } from './components/CartDrawer';
+import Home from './pages/Home';
+import MenuPage from './pages/MenuPage';
+import About from './pages/About';
 import type { MenuItem } from './data/menu';
 
+type Page = 'home' | 'menu' | 'about';
+
 export default function App() {
+  const [page, setPage] = useState<Page>('home');
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -18,6 +22,7 @@ export default function App() {
       if (ex) return prev.map((l) => (l.id === item.id ? { ...l, qty: l.qty + 1 } : l));
       return [...prev, { ...item, qty: 1 }];
     });
+    setCartOpen(true);
   }, []);
 
   const inc = useCallback((id: string) => {
@@ -35,35 +40,31 @@ export default function App() {
   const cartCount = useMemo(() => cart.reduce((s, l) => s + l.qty, 0), [cart]);
   const cartTotal = useMemo(() => cart.reduce((s, l) => s + l.price * l.qty, 0), [cart]);
 
-  const nav = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const navigate = useCallback((next: string) => {
+    setPage(next as Page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   return (
-    <div dir="rtl" lang="ar" className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-      <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} onNav={nav} />
-      <main>
-        <Hero onOrder={() => nav('menu')} />
-        <MenuSection onAdd={addToCart} />
-        <PromoBanner />
+    <div dir="rtl" lang="ar" className="min-h-screen bg-[#EEF2FF] text-[#312E81] antialiased">
+      <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} page={page} onNavigate={navigate} />
+      <main className="min-h-[60vh]">
+        {page === 'home' && <Home onOrder={() => navigate('menu')} onSeeMenu={() => navigate('menu')} />}
+        {page === 'menu' && <MenuPage onAdd={addToCart} />}
+        {page === 'about' && <About />}
       </main>
       <Footer />
-      <CartDrawer
-        open={cartOpen}
-        lines={cart}
-        onClose={() => setCartOpen(false)}
-        onInc={inc}
-        onDec={dec}
-        onRemove={remove}
-      />
-      {cartCount > 0 && (
+      <CartDrawer open={cartOpen} lines={cart} onClose={() => setCartOpen(false)} onInc={inc} onDec={dec} onRemove={remove} />
+      {cartCount > 0 && !cartOpen && (
         <button
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[var(--brand-red)] px-6 py-3.5 text-sm font-black text-white shadow-2xl shadow-[var(--brand-red)]/40 transition-transform hover:scale-105 active:scale-95 lg:hidden"
+          className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#4F46E5] px-6 py-3.5 text-sm font-bold text-white shadow-2xl shadow-indigo-900/40 ring-4 ring-indigo-300/40 transition hover:-translate-y-0.5 hover:bg-[#4338CA] active:translate-y-0"
+          aria-label={`فتح السلة: ${cartCount} عنصر بإجمالي ${cartTotal} جنيه`}
         >
-          <span aria-hidden="true">🛒</span>
-          اطلب ({cartCount}) — {cartTotal} ج.م
+          <ShoppingBag size={17} aria-hidden="true" />
+          <span className="wrap-anywhere">اطلب ({cartCount})</span>
+          <span className="h-4 w-px bg-white/35" aria-hidden="true" />
+          <span className="tabular-nums">{cartTotal} ج.م</span>
         </button>
       )}
     </div>

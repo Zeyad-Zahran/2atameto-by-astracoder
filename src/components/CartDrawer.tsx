@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { X, Trash2, Minus, Plus, ShoppingBag, MessageCircle } from 'lucide-react';
 import { branchInfo, type MenuItem } from '../data/menu';
 
 export type CartLine = MenuItem & { qty: number };
@@ -23,9 +24,7 @@ export default function CartDrawer({ open, lines, onClose, onInc, onDec, onRemov
   }, [open]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     if (open) window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
@@ -40,52 +39,54 @@ export default function CartDrawer({ open, lines, onClose, onInc, onDec, onRemov
     <div className={`fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
       <div
         onClick={onClose}
-        className={`absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
       />
       <aside
         role="dialog"
         aria-label="سلة الطلب"
         aria-modal="true"
-        className={`absolute start-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-300 ${open ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'}`}
+        className={`absolute end-0 top-0 flex h-full w-full max-w-md flex-col bg-[#FAF7F2] shadow-2xl transition-transform duration-300 ${
+          open ? 'translate-x-0' : 'translate-x-full'
+        }`}
       >
-        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--brand-dark)] px-5 py-4 text-white">
+        <div className="flex items-center justify-between border-b border-[#E4D9C9] bg-[#D7263D] px-5 py-4 text-white">
           <div>
-            <h3 className="text-lg font-black" style={{ fontFamily: 'Cairo' }}>سلة الطلب</h3>
-            <p className="text-xs text-white/60">{count} عنصر</p>
+            <h3 className="text-lg font-black">سلة الطلب</h3>
+            <p className="text-xs text-white/90">{count} عنصر</p>
           </div>
-          <button onClick={onClose} className="rounded-lg bg-white/10 p-2 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]" aria-label="إغلاق">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
+          <button onClick={onClose} className="rounded-lg p-2 text-white/90 transition hover:bg-white/20 hover:text-white" aria-label="إغلاق السلة">
+            <X size={20} />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {lines.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center text-center text-[var(--muted-fg)]">
-              <div className="text-5xl" aria-hidden="true">🛒</div>
-              <p className="mt-4 font-bold text-[var(--fg)]">السلة فاضية</p>
-              <p className="text-sm">ضيف أصناف من المنيو عشان تطلب</p>
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <ShoppingBag size={48} className="text-[#E4D9C9]" aria-hidden="true" />
+              <p className="mt-4 font-black text-[#1A1A1A]">السلة فاضية</p>
+              <p className="text-sm text-[#5C4F45]">ضيف أصناف من المنيو عشان تطلب</p>
             </div>
           ) : (
             <ul className="space-y-3">
               {lines.map((l) => (
-                <li key={l.id} className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-                  <div className="flex-1">
-                    <p className="font-bold text-[var(--fg)]">{l.name}</p>
-                    <p className="text-xs text-[var(--muted-fg)]">
-                      {l.price} ج.م × {l.qty} = <span className="font-bold text-[var(--brand-red)]">{l.price * l.qty} ج.م</span>
+                <li key={l.id} className="flex items-start gap-3 rounded-2xl border border-[#E4D9C9] bg-white p-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-extrabold text-[#1A1A1A] wrap-anywhere">{l.name}</p>
+                    <p className="text-xs text-[#5C4F45] tabular-nums">
+                      {l.price} ج.م × {l.qty} = <span className="font-black text-[#B21E32]">{l.price * l.qty} ج.م</span>
                     </p>
-                    <div className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-white p-1">
-                      <button onClick={() => onDec(l.id)} className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--muted)] font-black text-[var(--fg)] hover:bg-[var(--border)]" aria-label={`تقليل ${l.name}`}>−</button>
-                      <span className="w-6 text-center text-sm font-bold">{l.qty}</span>
-                      <button onClick={() => onInc(l.id)} className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--brand-red)] font-black text-white hover:opacity-90" aria-label={`زيادة ${l.name}`}>+</button>
+                    <div className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#E4D9C9] bg-[#FAF7F2] p-1">
+                      <button onClick={() => onDec(l.id)} className="flex h-7 w-7 items-center justify-center rounded-md bg-[#E4D9C9] text-[#1A1A1A] transition hover:bg-[#D7263D] hover:text-white" aria-label={`تقليل ${l.name}`}>
+                        <Minus size={12} />
+                      </button>
+                      <span className="w-6 text-center text-sm font-black tabular-nums">{l.qty}</span>
+                      <button onClick={() => onInc(l.id)} className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1A1A1A] text-white transition hover:bg-[#D7263D]" aria-label={`زيادة ${l.name}`}>
+                        <Plus size={12} />
+                      </button>
                     </div>
                   </div>
-                  <button onClick={() => onRemove(l.id)} className="text-[var(--muted-fg)] hover:text-[var(--brand-red)]" aria-label={`حذف ${l.name}`}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
-                    </svg>
+                  <button onClick={() => onRemove(l.id)} className="text-[#5C4F45] transition hover:text-[#D7263D]" aria-label={`حذف ${l.name}`}>
+                    <Trash2 size={16} />
                   </button>
                 </li>
               ))}
@@ -93,19 +94,20 @@ export default function CartDrawer({ open, lines, onClose, onInc, onDec, onRemov
           )}
         </div>
 
-        <div className="border-t border-[var(--border)] bg-white px-5 py-4">
+        <div className="border-t border-[#E4D9C9] bg-white px-5 py-4">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-sm font-bold text-[var(--muted-fg)]">الإجمالي</span>
-            <span className="text-2xl font-black text-[var(--brand-red)]" style={{ fontFamily: 'Cairo' }}>{total} ج.م</span>
+            <span className="text-sm font-bold text-[#5C4F45]">الإجمالي</span>
+            <span className="text-2xl font-black tabular-nums text-[#B21E32]">{total} ج.م</span>
           </div>
           <button
             onClick={checkout}
             disabled={lines.length === 0}
-            className="w-full rounded-xl bg-[#25D366] py-3.5 text-base font-black text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C4A] py-3.5 text-base font-black text-white shadow-md transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
           >
+            <MessageCircle size={18} aria-hidden="true" />
             اطلب عبر واتساب
           </button>
-          <p className="mt-2 text-center text-[11px] text-[var(--muted-fg)]">سيتم إنشاء الطلب على واتساب مباشرة</p>
+          <p className="mt-2 text-center text-[11px] text-[#5C4F45]">سيتم إنشاء الطلب على واتساب مباشرة</p>
         </div>
       </aside>
     </div>
